@@ -1,0 +1,15 @@
+name: restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        description: Backup file name or latest
+        required: true
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/restore_backup.sh --snapshot "${{ inputs.snapshot }}" --confirm

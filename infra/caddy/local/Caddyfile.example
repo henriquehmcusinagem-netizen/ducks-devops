@@ -1,0 +1,8 @@
+{
+  auto_https off
+}
+
+example-titan.duckstech.online {
+  bind 100.98.22.83
+  reverse_proxy http://example-titan-app-1:3000
+}

@@ -1,0 +1,47 @@
+services:
+  gitea:
+    image: gitea/gitea:1.23
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "2222:22"
+    volumes:
+      - gitea_data:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - gitea_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  runner:
+    image: gitea/act_runner:0.2.11
+    restart: unless-stopped
+    environment:
+      CONFIG_FILE: /config.yaml
+      GITEA_INSTANCE_URL: https://git.duckstech.online
+      GITEA_RUNNER_REGISTRATION_TOKEN: change-me
+      GITEA_RUNNER_NAME: vps-runner
+    volumes:
+      - runner_data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runner-config.yaml:/config.yaml:ro
+    depends_on:
+      - gitea
+
+volumes:
+  gitea_data:
+  gitea_db:
+  runner_data:

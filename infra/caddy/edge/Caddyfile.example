@@ -1,0 +1,13 @@
+{
+  email admin@example.invalid
+}
+
+example-vps.duckstech.online {
+  encode zstd gzip
+  reverse_proxy http://example-vps-app-1:3000
+}
+
+example-titan.duckstech.online {
+  encode zstd gzip
+  reverse_proxy http://100.98.22.83:8080
+}

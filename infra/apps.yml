@@ -1,0 +1,12 @@
+apps:
+  - name: example-vps
+    domain: example-vps.duckstech.online
+    host: vps
+    upstream: http://example-vps-app-1:3000
+    public: true
+
+  - name: example-titan
+    domain: example-titan.duckstech.online
+    host: titan
+    upstream: http://100.98.22.83:8080
+    public: true

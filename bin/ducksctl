@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS_DIR="$ROOT_DIR/scripts"
+
+usage() {
+  cat <<'USAGE'
+ducksctl - Ducks DevOps operational CLI
+
+Usage:
+  ducksctl --help
+  ducksctl app validate --file ducks.yml
+  ducksctl app deploy --file ducks.yml --sha <sha> [--dry-run]
+  ducksctl app backup --file ducks.yml [--dry-run]
+  ducksctl app restore --file ducks.yml --snapshot <id|latest> --confirm [--dry-run]
+  ducksctl app list-backups --file ducks.yml
+  ducksctl app healthcheck --file ducks.yml [--dry-run]
+  ducksctl caddy render [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
+  ducksctl caddy validate [--config build/Caddyfile] [--dry-run]
+  ducksctl caddy reload [--config build/Caddyfile] [--dry-run]
+  ducksctl host bootstrap --host <name> [--hosts infra/hosts.yml] [--dry-run] [--confirm]
+
+All paths are resolved from the current working directory unless absolute.
+USAGE
+}
+
+die() {
+  printf 'ducksctl: %s\n' "$*" >&2
+  exit 1
+}
+
+require_script() {
+  local script="$1"
+  [[ -x "$script" ]] || die "missing executable script: $script"
+}
+
+run_script() {
+  local script="$1"
+  shift
+  require_script "$script"
+  exec "$script" "$@"
+}
+
+[[ $# -gt 0 ]] || {
+  usage
+  exit 0
+}
+
+case "${1:-}" in
+  -h|--help|help)
+    usage
+    exit 0
+    ;;
+  app)
+    shift
+    subcommand="${1:-}"
+    [[ -n "$subcommand" ]] || die "missing app subcommand"
+    shift || true
+    case "$subcommand" in
+      validate)
+        run_script "$SCRIPTS_DIR/app-validate.sh" "$@"
+        ;;
+      deploy)
+        run_script "$SCRIPTS_DIR/app-deploy.sh" "$@"
+        ;;
+      backup)
+        run_script "$SCRIPTS_DIR/backup.sh" "$@"
+        ;;
+      restore)
+        run_script "$SCRIPTS_DIR/restore_backup.sh" "$@"
+        ;;
+      list-backups)
+        run_script "$SCRIPTS_DIR/list_backups.sh" "$@"
+        ;;
+      healthcheck)
+        run_script "$SCRIPTS_DIR/healthcheck.sh" "$@"
+        ;;
+      *)
+        die "unknown app subcommand: $subcommand"
+        ;;
+    esac
+    ;;
+  caddy)
+    shift
+    subcommand="${1:-}"
+    [[ -n "$subcommand" ]] || die "missing caddy subcommand"
+    shift || true
+    case "$subcommand" in
+      render)
+        run_script "$SCRIPTS_DIR/render-caddy.sh" "$@"
+        ;;
+      validate)
+        run_script "$SCRIPTS_DIR/validate-caddy.sh" "$@"
+        ;;
+      reload)
+        run_script "$SCRIPTS_DIR/reload-caddy.sh" "$@"
+        ;;
+      *)
+        die "unknown caddy subcommand: $subcommand"
+        ;;
+    esac
+    ;;
+  host)
+    shift
+    subcommand="${1:-}"
+    [[ -n "$subcommand" ]] || die "missing host subcommand"
+    shift || true
+    case "$subcommand" in
+      bootstrap)
+        run_script "$SCRIPTS_DIR/host-bootstrap.sh" "$@"
+        ;;
+      *)
+        die "unknown host subcommand: $subcommand"
+        ;;
+    esac
+    ;;
+  *)
+    die "unknown command: $1"
+    ;;
+esac

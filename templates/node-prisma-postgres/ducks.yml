@@ -1,0 +1,30 @@
+version: 1
+app:
+  name: Node Prisma Postgres Example
+  slug: node-prisma-postgres
+  domain: node-prisma-postgres.duckstech.online
+deploy:
+  host: vps
+  strategy: compose
+runtime:
+  compose_file: compose.yaml
+  service: app
+  image: registry.duckstech.online/ducks/node-prisma-postgres
+  port: 3000
+postgres:
+  service: db
+  database: app
+  user: app
+backup:
+  local_dir: .ducks/backups
+  restic_env: /etc/ducks/node-prisma-postgres/restic.env
+healthcheck:
+  url: http://localhost:3000/health
+  timeout_seconds: 10
+scripts:
+  deploy: scripts/deploy.sh
+  migrate: scripts/migrate.sh
+  backup: scripts/backup.sh
+  restore: scripts/restore_backup.sh
+  list_backups: scripts/list_backups.sh
+  healthcheck: scripts/healthcheck.sh

@@ -1,0 +1,16 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit SHA or image tag
+        required: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy on runner host
+        run: scripts/deploy.sh --sha "${{ inputs.sha }}"
