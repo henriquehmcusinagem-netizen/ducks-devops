@@ -8,6 +8,8 @@ source "$SCRIPT_DIR/common.sh"
 file="ducks.yml"
 sha=""
 dry_run=0
+skip_migrate=0
+skip_backup=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -23,6 +25,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --dry-run)
       dry_run=1
+      shift
+      ;;
+    --skip-migrate)
+      skip_migrate=1
+      shift
+      ;;
+    --skip-backup)
+      skip_backup=1
       shift
       ;;
     -h|--help)
@@ -41,6 +51,9 @@ require_file "$file"
 app_slug="$(yaml_get "$file" "app.slug")"
 compose_file="$(yaml_get "$file" "runtime.compose_file")"
 compose_path="$(resolve_manifest_path "$file" "$compose_file")"
+db_service="$(yaml_get_optional "$file" "postgres.service")"
+backup_before_migrate="$(yaml_get_optional "$file" "deploy.backup_before_migrate" "false")"
+migrate_script="$(yaml_get_optional "$file" "scripts.migrate")"
 require_file "$compose_path"
 
 compose="$(compose_cmd || true)"
@@ -52,11 +65,25 @@ export COMPOSE_PROJECT_NAME="$app_slug"
 if [[ "$dry_run" -eq 1 ]]; then
   log "dry-run deploy for $app_slug"
   printf 'COMPOSE_PROJECT_NAME=%s APP_IMAGE_TAG=%s %s -f %s pull\n' "$COMPOSE_PROJECT_NAME" "$APP_IMAGE_TAG" "${compose:-docker compose}" "$compose_path"
+  if [[ "$backup_before_migrate" == "true" && "$skip_backup" -eq 0 ]]; then
+    printf '%s/backup.sh --file %s --dry-run\n' "$SCRIPT_DIR" "$file"
+  fi
+  if [[ -n "$db_service" && "$skip_migrate" -eq 0 && -n "$migrate_script" ]]; then
+    printf 'COMPOSE_PROJECT_NAME=%s APP_IMAGE_TAG=%s %s -f %s up -d %s\n' "$COMPOSE_PROJECT_NAME" "$APP_IMAGE_TAG" "${compose:-docker compose}" "$compose_path" "$db_service"
+    printf '%s/app-migrate.sh --file %s --dry-run\n' "$SCRIPT_DIR" "$file"
+  fi
   printf 'COMPOSE_PROJECT_NAME=%s APP_IMAGE_TAG=%s %s -f %s up -d --remove-orphans\n' "$COMPOSE_PROJECT_NAME" "$APP_IMAGE_TAG" "${compose:-docker compose}" "$compose_path"
   exit 0
 fi
 
 log "deploying $app_slug at $sha"
 $compose -f "$compose_path" pull
+if [[ "$backup_before_migrate" == "true" && "$skip_backup" -eq 0 ]]; then
+  "$SCRIPT_DIR/backup.sh" --file "$file"
+fi
+if [[ -n "$db_service" && "$skip_migrate" -eq 0 && -n "$migrate_script" ]]; then
+  $compose -f "$compose_path" up -d "$db_service"
+  "$SCRIPT_DIR/app-migrate.sh" --file "$file"
+fi
 $compose -f "$compose_path" up -d --remove-orphans
 "$SCRIPT_DIR/healthcheck.sh" --file "$file"

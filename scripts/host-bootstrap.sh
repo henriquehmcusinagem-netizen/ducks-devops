@@ -46,7 +46,8 @@ grep -Eq "^[[:space:]]*-[[:space:]]*name:[[:space:]]*['\"]?$host['\"]?[[:space:]
 
 commands=(
   "install docker engine and compose plugin"
-  "create /opt/ducks/apps and /etc/ducks"
+  "create /opt/ducks, /srv/apps, /etc/ducks, /var/backups/ducks and /var/lib/ducks"
+  "create local Docker networks: caddy and monitoring"
   "install caddy when host needs local routing"
   "install restic and configure backup env files"
   "install node_exporter, cAdvisor, postgres_exporter and alloy"

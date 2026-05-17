@@ -1,0 +1,15 @@
+[Unit]
+Description=Ducks backup for %i
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/ducks/%i/backup.env
+ExecStart=/opt/ducks/bin/ducksctl app backup --file /srv/apps/%i/current/ducks.yml
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

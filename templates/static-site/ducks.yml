@@ -1,0 +1,42 @@
+version: 1
+app:
+  name: Static Site Example
+  slug: static-site
+  type: static-site
+  domain: static-site.duckstech.online
+deploy:
+  host: vps
+  strategy: compose
+runtime:
+  engine: docker-compose
+  compose_file: compose.yaml
+  project_dir: /srv/apps/static-site
+  service: web
+  image: registry.duckstech.online/ducks/static-site
+  port: 8080
+postgres:
+  enabled: false
+backup:
+  local_dir: .ducks/backups
+  restic_env: /etc/ducks/static-site/restic.env
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
+healthcheck:
+  url: http://localhost:8080/health
+  timeout_seconds: 10
+routing:
+  edge: vps
+  local_caddy: false
+  upstream: http://static-site-web-1:8080
+observability:
+  logs: stdout
+  metrics: none
+  postgres_exporter: false
+scripts:
+  deploy: scripts/deploy.sh
+  backup: scripts/backup.sh
+  restore: scripts/restore_backup.sh
+  list_backups: scripts/list_backups.sh
+  healthcheck: scripts/healthcheck.sh

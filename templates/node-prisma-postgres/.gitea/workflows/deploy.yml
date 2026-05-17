@@ -1,16 +1,32 @@
 name: deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       sha:
         description: Commit SHA or image tag
-        required: true
+        required: false
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: runner-deploy
     steps:
       - uses: actions/checkout@v4
+      - name: Publish image
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          GITEA_SHA: ${{ gitea.sha }}
+        run: |
+          SHA="${INPUT_SHA:-$GITEA_SHA}"
+          TAG="main-${SHA:0:12}"
+          ducksctl app publish --file ducks.yml --sha "$SHA" --tag "$TAG" --latest
       - name: Deploy on runner host
-        run: scripts/deploy.sh --sha "${{ inputs.sha }}"
+        env:
+          INPUT_SHA: ${{ inputs.sha }}
+          GITEA_SHA: ${{ gitea.sha }}
+        run: |
+          SHA="${INPUT_SHA:-$GITEA_SHA}"
+          TAG="main-${SHA:0:12}"
+          ducksctl app deploy --file ducks.yml --sha "$TAG"

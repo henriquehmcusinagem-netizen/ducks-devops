@@ -33,10 +33,10 @@ backup_path="$root/$backup_dir/node-prisma-postgres_${timestamp}.dump"
 
 if [[ "$dry_run" -eq 1 ]]; then
   printf 'mkdir -p %s/%s\n' "$root" "$backup_dir"
-  printf '%s -f %s/compose.yaml exec -T db pg_dump -U app -d app -Fc > %s\n' "${compose:-docker compose}" "$root" "$backup_path"
+  printf '%s -f %s/compose.yaml exec -T postgres pg_dump -U app -d app -Fc > %s\n' "${compose:-docker compose}" "$root" "$backup_path"
   exit 0
 fi
 
 mkdir -p "$root/$backup_dir"
-$compose -f "$root/compose.yaml" exec -T db pg_dump -U app -d app -Fc > "$backup_path"
+$compose -f "$root/compose.yaml" exec -T postgres pg_dump -U app -d app -Fc > "$backup_path"
 log "backup created: $backup_path"

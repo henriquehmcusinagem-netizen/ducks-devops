@@ -28,12 +28,17 @@ Remova `--dry-run` somente no host certo, com Docker, secrets e registry configu
 
 ```bash
 bin/ducksctl app validate --file ducks.yml
+bin/ducksctl app register --file ducks.yml
+bin/ducksctl app publish --file ducks.yml --sha <sha>
 bin/ducksctl app deploy --file ducks.yml --sha <sha>
+bin/ducksctl app migrate --file ducks.yml
 bin/ducksctl app backup --file ducks.yml
 bin/ducksctl app restore --file ducks.yml --snapshot <id|latest> --confirm
+bin/ducksctl app logs --file ducks.yml --follow
 bin/ducksctl caddy render --dry-run
 bin/ducksctl caddy validate --config build/Caddyfile
 bin/ducksctl caddy reload --config build/Caddyfile
+bin/ducksctl garage ensure-bucket --bucket ducks-backups
 bin/ducksctl host bootstrap --host <name> --dry-run
 ```
 
@@ -43,6 +48,8 @@ bin/ducksctl host bootstrap --host <name> --dry-run
 bin/                    CLI principal
 scripts/                Scripts chamados pelo ducksctl
 templates/              Templates de novos projetos
+actions/                Actions reutilizaveis para Gitea
+systemd/                Timers de backup por app
 infra/                  Exemplos de Gitea, Caddy, Garage, monitoring e manifests
 docs/                   Guias operacionais
 .gitea/workflows/       Workflows do proprio repo

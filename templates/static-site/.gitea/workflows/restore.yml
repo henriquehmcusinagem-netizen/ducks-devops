@@ -1,0 +1,17 @@
+name: restore
+
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        required: true
+      confirm:
+        required: true
+
+jobs:
+  restore:
+    runs-on: runner-deploy
+    if: ${{ inputs.confirm == 'RESTORE' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: ducksctl app restore --file ducks.yml --snapshot "${{ inputs.snapshot }}" --confirm

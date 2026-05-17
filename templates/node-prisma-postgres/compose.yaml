@@ -1,6 +1,6 @@
 services:
   app:
-    image: ${APP_IMAGE:-node-prisma-postgres}:${APP_IMAGE_TAG:-local}
+    image: ${APP_IMAGE:-registry.duckstech.online/ducks/node-prisma-postgres}:${APP_IMAGE_TAG:-local}
     build:
       context: .
     env_file:
@@ -8,16 +8,27 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       APP_PORT: ${APP_PORT:-3000}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://app:app@db:5432/app?schema=public}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://app:app@postgres:5432/app?schema=public}
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:3000/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - internal
+      - caddy
     restart: unless-stopped
 
-  db:
+  postgres:
     image: postgres:16-alpine
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-app}
       POSTGRES_USER: ${POSTGRES_USER:-app}
@@ -29,7 +40,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
+    networks:
+      - internal
     restart: unless-stopped
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    profiles:
+      - monitoring
+    env_file:
+      - .env
+    environment:
+      DATA_SOURCE_NAME: ${POSTGRES_EXPORTER_DATA_SOURCE_NAME:-postgresql://app:app@postgres:5432/app?sslmode=disable}
+    networks:
+      - internal
+      - monitoring
+    restart: unless-stopped
+
+networks:
+  internal:
+  caddy:
+    external: true
+  monitoring:
+    external: true
 
 volumes:
   postgres_data:

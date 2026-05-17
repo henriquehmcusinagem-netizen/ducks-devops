@@ -54,10 +54,10 @@ compose="$(compose_cmd || true)"
 [[ -n "$compose" || "$dry_run" -eq 1 ]] || die "docker compose is not available"
 
 if [[ "$dry_run" -eq 1 ]]; then
-  printf '%s -f %s/compose.yaml exec -T db pg_restore --clean --if-exists -U app -d app < %s\n' "${compose:-docker compose}" "$root" "$backup_file"
+  printf '%s -f %s/compose.yaml exec -T postgres pg_restore --clean --if-exists -U app -d app < %s\n' "${compose:-docker compose}" "$root" "$backup_file"
   exit 0
 fi
 
 [[ -f "$backup_file" ]] || die "backup file does not exist: $backup_file"
-$compose -f "$root/compose.yaml" exec -T db pg_restore --clean --if-exists -U app -d app < "$backup_file"
+$compose -f "$root/compose.yaml" exec -T postgres pg_restore --clean --if-exists -U app -d app < "$backup_file"
 log "restore complete"

@@ -11,14 +11,20 @@ ducksctl - Ducks DevOps operational CLI
 Usage:
   ducksctl --help
   ducksctl app validate --file ducks.yml
+  ducksctl app register --file ducks.yml [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--dry-run]
+  ducksctl app publish --file ducks.yml --sha <sha> [--tag <tag>] [--latest] [--dry-run]
   ducksctl app deploy --file ducks.yml --sha <sha> [--dry-run]
+  ducksctl app migrate --file ducks.yml [--dry-run]
   ducksctl app backup --file ducks.yml [--dry-run]
   ducksctl app restore --file ducks.yml --snapshot <id|latest> --confirm [--dry-run]
   ducksctl app list-backups --file ducks.yml
   ducksctl app healthcheck --file ducks.yml [--dry-run]
+  ducksctl app logs --file ducks.yml [--service app] [--tail 200] [--follow]
+  ducksctl app render-caddy [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
   ducksctl caddy render [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
-  ducksctl caddy validate [--config build/Caddyfile] [--dry-run]
-  ducksctl caddy reload [--config build/Caddyfile] [--dry-run]
+  ducksctl caddy validate [--host vps] [--config build/Caddyfile] [--dry-run]
+  ducksctl caddy reload [--host vps] [--config build/Caddyfile] [--dry-run]
+  ducksctl garage ensure-bucket --bucket <name> [--dry-run]
   ducksctl host bootstrap --host <name> [--hosts infra/hosts.yml] [--dry-run] [--confirm]
 
 All paths are resolved from the current working directory unless absolute.
@@ -61,8 +67,17 @@ case "${1:-}" in
       validate)
         run_script "$SCRIPTS_DIR/app-validate.sh" "$@"
         ;;
+      register)
+        run_script "$SCRIPTS_DIR/app-register.sh" "$@"
+        ;;
+      publish)
+        run_script "$SCRIPTS_DIR/app-publish.sh" "$@"
+        ;;
       deploy)
         run_script "$SCRIPTS_DIR/app-deploy.sh" "$@"
+        ;;
+      migrate)
+        run_script "$SCRIPTS_DIR/app-migrate.sh" "$@"
         ;;
       backup)
         run_script "$SCRIPTS_DIR/backup.sh" "$@"
@@ -75,6 +90,12 @@ case "${1:-}" in
         ;;
       healthcheck)
         run_script "$SCRIPTS_DIR/healthcheck.sh" "$@"
+        ;;
+      logs)
+        run_script "$SCRIPTS_DIR/app-logs.sh" "$@"
+        ;;
+      render-caddy)
+        run_script "$SCRIPTS_DIR/render-caddy.sh" "$@"
         ;;
       *)
         die "unknown app subcommand: $subcommand"
@@ -98,6 +119,20 @@ case "${1:-}" in
         ;;
       *)
         die "unknown caddy subcommand: $subcommand"
+        ;;
+    esac
+    ;;
+  garage)
+    shift
+    subcommand="${1:-}"
+    [[ -n "$subcommand" ]] || die "missing garage subcommand"
+    shift || true
+    case "$subcommand" in
+      ensure-bucket)
+        run_script "$SCRIPTS_DIR/garage-ensure-bucket.sh" "$@"
+        ;;
+      *)
+        die "unknown garage subcommand: $subcommand"
         ;;
     esac
     ;;

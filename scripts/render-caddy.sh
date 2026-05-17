@@ -53,7 +53,7 @@ rendered="$(
       return s
     }
     function emit() {
-      if (domain != "" && upstream != "") {
+      if (domain != "" && upstream != "" && public != "false") {
         print domain " {"
         print "  encode zstd gzip"
         print "  reverse_proxy " upstream
@@ -65,6 +65,7 @@ rendered="$(
       emit()
       domain = ""
       upstream = ""
+      public = "true"
     }
     /^[[:space:]]*domain:/ {
       domain = trim($0)
@@ -75,6 +76,11 @@ rendered="$(
       upstream = trim($0)
       sub(/^[^:]+:[[:space:]]*/, "", upstream)
       gsub(/["'\'']/, "", upstream)
+    }
+    /^[[:space:]]*public:/ {
+      public = trim($0)
+      sub(/^[^:]+:[[:space:]]*/, "", public)
+      gsub(/["'\'']/, "", public)
     }
     END { emit() }
   ' "$apps_file"

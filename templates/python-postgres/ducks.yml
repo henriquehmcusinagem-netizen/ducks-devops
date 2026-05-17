@@ -1,0 +1,49 @@
+version: 1
+app:
+  name: Python Postgres Example
+  slug: python-postgres
+  type: python-postgres
+  domain: python-postgres.duckstech.online
+deploy:
+  host: vps
+  strategy: compose
+  backup_before_migrate: false
+runtime:
+  engine: docker-compose
+  compose_file: compose.yaml
+  project_dir: /srv/apps/python-postgres
+  service: app
+  image: registry.duckstech.online/ducks/python-postgres
+  port: 8000
+postgres:
+  service: postgres
+  database: app
+  user: app
+migrations:
+  tool: alembic
+  command: alembic upgrade head
+backup:
+  local_dir: .ducks/backups
+  restic_env: /etc/ducks/python-postgres/restic.env
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
+healthcheck:
+  url: http://localhost:8000/health
+  timeout_seconds: 10
+routing:
+  edge: vps
+  local_caddy: false
+  upstream: http://python-postgres-app-1:8000
+observability:
+  logs: stdout
+  metrics: optional
+  postgres_exporter: true
+scripts:
+  deploy: scripts/deploy.sh
+  migrate: scripts/migrate.sh
+  backup: scripts/backup.sh
+  restore: scripts/restore_backup.sh
+  list_backups: scripts/list_backups.sh
+  healthcheck: scripts/healthcheck.sh

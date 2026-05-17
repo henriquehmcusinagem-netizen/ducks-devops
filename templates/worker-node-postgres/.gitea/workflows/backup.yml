@@ -1,0 +1,13 @@
+name: backup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+jobs:
+  backup:
+    runs-on: runner-deploy
+    steps:
+      - uses: actions/checkout@v4
+      - run: ducksctl app backup --file ducks.yml

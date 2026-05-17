@@ -1,0 +1,54 @@
+services:
+  worker:
+    image: ${APP_IMAGE:-registry.duckstech.online/ducks/worker-node-postgres}:${APP_IMAGE_TAG:-local}
+    build:
+      context: .
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:3000/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - internal
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:latest
+    profiles:
+      - monitoring
+    env_file:
+      - .env
+    environment:
+      DATA_SOURCE_NAME: postgresql://app:app@postgres:5432/app?sslmode=disable
+    networks:
+      - internal
+      - monitoring
+    restart: unless-stopped
+
+networks:
+  internal:
+  monitoring:
+    external: true
+
+volumes:
+  postgres_data:

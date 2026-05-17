@@ -1,0 +1,34 @@
+name: Ducks Restore
+description: Restore a Ducks app backup using ducksctl.
+
+inputs:
+  file:
+    description: Path to ducks.yml
+    required: false
+    default: ducks.yml
+  snapshot:
+    description: Snapshot id, backup file name, or latest
+    required: true
+  confirm:
+    description: Must be RESTORE
+    required: true
+  dry_run:
+    description: Print commands without executing them
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        if [ "${{ inputs.confirm }}" != "RESTORE" ]; then
+          echo "Restore blocked: confirm must be RESTORE" >&2
+          exit 1
+        fi
+        DRY_RUN=""
+        if [ "${{ inputs.dry_run }}" = "true" ]; then
+          DRY_RUN="--dry-run"
+        fi
+        ducksctl app restore --file "${{ inputs.file }}" --snapshot "${{ inputs.snapshot }}" --confirm $DRY_RUN

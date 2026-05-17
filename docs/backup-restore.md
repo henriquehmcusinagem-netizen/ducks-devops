@@ -10,6 +10,7 @@ bin/ducksctl app backup --file ducks.yml
 ```
 
 O backup local fica no diretorio definido em `backup.local_dir`.
+Quando `backup.restic_env` existir, o script envia o dump com tag do app e aplica retencao com `restic forget --prune`.
 
 ## Listar backups
 

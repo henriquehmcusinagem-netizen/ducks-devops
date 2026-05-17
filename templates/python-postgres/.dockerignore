@@ -1,0 +1,6 @@
+.env
+.ducks
+.git
+__pycache__
+*.pyc
+.venv

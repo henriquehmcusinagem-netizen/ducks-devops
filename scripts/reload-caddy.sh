@@ -7,12 +7,18 @@ source "$SCRIPT_DIR/common.sh"
 
 config="build/Caddyfile"
 dry_run=0
+host=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --config)
       config="${2:-}"
       [[ -n "$config" ]] || die "--config requires a value"
+      shift 2
+      ;;
+    --host)
+      host="${2:-}"
+      [[ -n "$host" ]] || die "--host requires a value"
       shift 2
       ;;
     --dry-run)
@@ -30,6 +36,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "$dry_run" -eq 1 ]]; then
+  [[ -n "$host" ]] && printf '# host: %s\n' "$host"
   printf 'caddy reload --config %s\n' "$config"
   exit 0
 fi

@@ -35,10 +35,8 @@ required_keys=(
   "deploy.host"
   "runtime.compose_file"
   "runtime.service"
+  "runtime.image"
   "runtime.port"
-  "postgres.service"
-  "postgres.database"
-  "postgres.user"
   "backup.local_dir"
   "healthcheck.url"
 )
@@ -47,6 +45,14 @@ for key in "${required_keys[@]}"; do
   value="$(yaml_get_optional "$file" "$key")"
   [[ -n "$value" ]] || die "missing required key in $file: $key"
 done
+
+postgres_enabled="$(yaml_get_optional "$file" "postgres.enabled" "true")"
+if [[ "$postgres_enabled" != "false" ]]; then
+  for key in "postgres.service" "postgres.database" "postgres.user"; do
+    value="$(yaml_get_optional "$file" "$key")"
+    [[ -n "$value" ]] || die "missing required key in $file: $key"
+  done
+fi
 
 compose_file="$(yaml_get "$file" "runtime.compose_file")"
 compose_path="$(resolve_manifest_path "$file" "$compose_file")"

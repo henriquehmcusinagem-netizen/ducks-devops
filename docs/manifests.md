@@ -13,19 +13,35 @@ app:
 deploy:
   host: vps
 runtime:
+  engine: docker-compose
   compose_file: compose.yaml
+  project_dir: /srv/apps/example
   service: app
+  image: registry.duckstech.online/ducks/example
   port: 3000
 postgres:
+  enabled: true
   service: db
   database: app
   user: app
 backup:
   local_dir: .ducks/backups
   restic_env: /etc/ducks/example/restic.env
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
 healthcheck:
   url: http://localhost:3000/health
   timeout_seconds: 10
+routing:
+  edge: vps
+  local_caddy: false
+  upstream: http://example-app-1:3000
+observability:
+  logs: stdout
+  metrics: optional
+  postgres_exporter: true
 scripts:
   deploy: scripts/deploy.sh
   migrate: scripts/migrate.sh

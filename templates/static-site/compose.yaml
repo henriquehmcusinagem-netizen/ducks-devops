@@ -1,0 +1,19 @@
+services:
+  web:
+    image: ${APP_IMAGE:-registry.duckstech.online/ducks/static-site}:${APP_IMAGE_TAG:-local}
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:8080/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    networks:
+      - caddy
+    restart: unless-stopped
+
+networks:
+  caddy:
+    external: true

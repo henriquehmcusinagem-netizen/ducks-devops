@@ -6,21 +6,39 @@ app:
 deploy:
   host: vps
   strategy: compose
+  backup_before_migrate: false
 runtime:
+  engine: docker-compose
   compose_file: compose.yaml
+  project_dir: /srv/apps/node-prisma-postgres
   service: app
   image: registry.duckstech.online/ducks/node-prisma-postgres
   port: 3000
 postgres:
-  service: db
+  service: postgres
   database: app
   user: app
+migrations:
+  tool: prisma
+  command: npm run prisma:migrate
 backup:
   local_dir: .ducks/backups
   restic_env: /etc/ducks/node-prisma-postgres/restic.env
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 6
 healthcheck:
   url: http://localhost:3000/health
   timeout_seconds: 10
+routing:
+  edge: vps
+  local_caddy: false
+  upstream: http://node-prisma-postgres-app-1:3000
+observability:
+  logs: stdout
+  metrics: optional
+  postgres_exporter: true
 scripts:
   deploy: scripts/deploy.sh
   migrate: scripts/migrate.sh

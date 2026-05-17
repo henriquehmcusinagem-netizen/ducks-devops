@@ -11,10 +11,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Shell syntax
-        run: bash -n bin/ducksctl scripts/*.sh templates/node-prisma-postgres/scripts/*.sh
+        run: bash -n bin/ducksctl scripts/*.sh templates/*/scripts/*.sh
       - name: CLI help
         run: bin/ducksctl --help
       - name: Validate template manifest
         run: bin/ducksctl app validate --file templates/node-prisma-postgres/ducks.yml
+      - name: Validate static template manifest
+        run: bin/ducksctl app validate --file templates/static-site/ducks.yml
+      - name: Validate worker template manifest
+        run: bin/ducksctl app validate --file templates/worker-node-postgres/ducks.yml
+      - name: Validate python template manifest
+        run: bin/ducksctl app validate --file templates/python-postgres/ducks.yml
       - name: Render caddy
         run: bin/ducksctl caddy render --dry-run

@@ -7,7 +7,7 @@ on:
 
 jobs:
   backup:
-    runs-on: ubuntu-latest
+    runs-on: runner-deploy
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/backup.sh
+      - run: ducksctl app backup --file ducks.yml

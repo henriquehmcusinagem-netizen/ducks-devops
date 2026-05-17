@@ -1,0 +1,15 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        required: true
+
+jobs:
+  deploy:
+    runs-on: runner-deploy
+    steps:
+      - uses: actions/checkout@v4
+      - run: ducksctl app publish --file ducks.yml --sha "${{ inputs.sha }}" --tag "main-${{ inputs.sha }}"
+      - run: ducksctl app deploy --file ducks.yml --sha "main-${{ inputs.sha }}"

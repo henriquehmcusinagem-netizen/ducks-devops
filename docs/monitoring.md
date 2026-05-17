@@ -15,6 +15,12 @@ A stack de exemplo fica em `infra/monitoring`.
 - postgres_exporter: PostgreSQL por app quando necessario.
 - blackbox_exporter: probes externos.
 
+O exemplo tambem inclui:
+
+- `rules/ducks-alerts.yml`
+- `dashboards/ducks-overview.json`
+- provisioning basico de datasources e dashboards do Grafana.
+
 ## Padrao
 
 Cada host envia logs para Loki e expoe metricas para Prometheus. Apps devem expor `/health` e, quando fizer sentido, `/metrics`.

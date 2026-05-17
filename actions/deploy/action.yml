@@ -1,0 +1,52 @@
+name: Ducks Deploy
+description: Publish and deploy an app using ducksctl.
+
+inputs:
+  file:
+    description: Path to ducks.yml
+    required: false
+    default: ducks.yml
+  sha:
+    description: Commit SHA used to build the immutable image tag
+    required: true
+  tag:
+    description: Image tag to deploy. Defaults to main-<short-sha>
+    required: false
+    default: ""
+  publish:
+    description: Build and push the image before deploy
+    required: false
+    default: "true"
+  latest:
+    description: Also push latest when publishing
+    required: false
+    default: "false"
+  dry_run:
+    description: Print commands without executing them
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        TAG="${{ inputs.tag }}"
+        if [ -z "$TAG" ]; then
+          SHORT_SHA="${{ inputs.sha }}"
+          SHORT_SHA="${SHORT_SHA:0:12}"
+          TAG="main-$SHORT_SHA"
+        fi
+        DRY_RUN=""
+        if [ "${{ inputs.dry_run }}" = "true" ]; then
+          DRY_RUN="--dry-run"
+        fi
+        LATEST=""
+        if [ "${{ inputs.latest }}" = "true" ]; then
+          LATEST="--latest"
+        fi
+        if [ "${{ inputs.publish }}" = "true" ]; then
+          ducksctl app publish --file "${{ inputs.file }}" --sha "${{ inputs.sha }}" --tag "$TAG" $LATEST $DRY_RUN
+        fi
+        ducksctl app deploy --file "${{ inputs.file }}" --sha "$TAG" $DRY_RUN

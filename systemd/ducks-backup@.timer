@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Ducks backup timer for %i
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=30m
+Persistent=true
+Unit=ducks-backup@%i.service
+
+[Install]
+WantedBy=timers.target

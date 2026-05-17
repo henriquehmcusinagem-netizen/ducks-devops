@@ -1,0 +1,54 @@
+groups:
+  - name: ducks-hosts
+    rules:
+      - alert: DucksHostDown
+        expr: up{job="node"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Ducks host exporter is down
+
+      - alert: DucksDiskHigh
+        expr: 100 - ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} * 100) / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) > 85
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Ducks host disk usage is high
+
+      - alert: DucksMemoryHigh
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: Ducks host memory usage is high
+
+  - name: ducks-apps
+    rules:
+      - alert: DucksHealthcheckDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Ducks app healthcheck is failing
+
+      - alert: DucksContainerRestarting
+        expr: increase(container_start_time_seconds[15m]) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Ducks container restarted repeatedly
+
+  - name: ducks-postgres
+    rules:
+      - alert: DucksPostgresDown
+        expr: up{job="postgres"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Ducks postgres exporter is down

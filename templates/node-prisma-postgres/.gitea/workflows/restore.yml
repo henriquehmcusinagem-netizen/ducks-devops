@@ -6,10 +6,14 @@ on:
       snapshot:
         description: Backup file name or latest
         required: true
+      confirm:
+        description: Type RESTORE to confirm
+        required: true
 
 jobs:
   restore:
-    runs-on: ubuntu-latest
+    runs-on: runner-deploy
+    if: ${{ inputs.confirm == 'RESTORE' }}
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/restore_backup.sh --snapshot "${{ inputs.snapshot }}" --confirm
+      - run: ducksctl app restore --file ducks.yml --snapshot "${{ inputs.snapshot }}" --confirm

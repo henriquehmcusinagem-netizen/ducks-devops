@@ -14,7 +14,9 @@ bin/ducksctl host bootstrap --host titan --dry-run
 3. Criar diretorios:
 
 ```bash
-sudo mkdir -p /opt/ducks/apps /etc/ducks /var/lib/ducks/backups
+sudo mkdir -p /opt/ducks /srv/apps /etc/ducks /var/backups/ducks /var/lib/ducks
+docker network create caddy || true
+docker network create monitoring || true
 ```
 
 4. Instalar Caddy quando o host publicar rotas locais.
