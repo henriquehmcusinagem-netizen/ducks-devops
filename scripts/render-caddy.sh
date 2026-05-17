@@ -8,6 +8,7 @@ source "$SCRIPT_DIR/common.sh"
 apps_file="infra/apps.yml"
 hosts_file="infra/hosts.yml"
 output_file="build/Caddyfile"
+app_filter=""
 dry_run=0
 
 while [[ $# -gt 0 ]]; do
@@ -27,12 +28,17 @@ while [[ $# -gt 0 ]]; do
       [[ -n "$output_file" ]] || die "--output requires a value"
       shift 2
       ;;
+    --app)
+      app_filter="${2:-}"
+      [[ -n "$app_filter" ]] || die "--app requires a value"
+      shift 2
+      ;;
     --dry-run)
       dry_run=1
       shift
       ;;
     -h|--help)
-      printf 'Usage: render-caddy.sh [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]\n'
+      printf 'Usage: render-caddy.sh [--app <name>] [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]\n'
       exit 0
       ;;
     *)
@@ -46,14 +52,14 @@ require_file "$hosts_file"
 mkdir -p "$(dirname "$output_file")"
 
 rendered="$(
-  awk '
+  awk -v app_filter="$app_filter" '
     function trim(s) {
       sub(/^[ \t\r\n]+/, "", s)
       sub(/[ \t\r\n]+$/, "", s)
       return s
     }
     function emit() {
-      if (domain != "" && upstream != "" && public != "false") {
+      if (domain != "" && upstream != "" && public != "false" && (app_filter == "" || name == app_filter)) {
         print domain " {"
         print "  encode zstd gzip"
         print "  reverse_proxy " upstream
@@ -63,9 +69,20 @@ rendered="$(
     }
     /^[[:space:]]*-/ {
       emit()
+      name = ""
       domain = ""
       upstream = ""
       public = "true"
+      if ($0 ~ /name:/) {
+        name = trim($0)
+        sub(/^.*name:[[:space:]]*/, "", name)
+        gsub(/["'\'']/, "", name)
+      }
+    }
+    /^[[:space:]]*name:/ {
+      name = trim($0)
+      sub(/^[^:]+:[[:space:]]*/, "", name)
+      gsub(/["'\'']/, "", name)
     }
     /^[[:space:]]*domain:/ {
       domain = trim($0)

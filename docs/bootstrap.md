@@ -1,10 +1,16 @@
 # Bootstrap De Host
 
-O bootstrap real de servidor nao e executado automaticamente nesta etapa. O comando abaixo mostra o plano seguro:
+O bootstrap real de servidor e protegido por `--confirm`. O comando abaixo mostra o plano seguro:
 
 ```bash
 bin/ducksctl host bootstrap --host vps --dry-run
 bin/ducksctl host bootstrap --host titan --dry-run
+```
+
+Execucao remota via SSH:
+
+```bash
+bin/ducksctl host bootstrap --host titan --confirm
 ```
 
 ## Checklist manual

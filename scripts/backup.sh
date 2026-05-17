@@ -5,7 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-file="ducks.yml"
+file=""
+app=""
 dry_run=0
 
 while [[ $# -gt 0 ]]; do
@@ -15,12 +16,17 @@ while [[ $# -gt 0 ]]; do
       [[ -n "$file" ]] || die "--file requires a value"
       shift 2
       ;;
+    --app)
+      app="${2:-}"
+      [[ -n "$app" ]] || die "--app requires a value"
+      shift 2
+      ;;
     --dry-run)
       dry_run=1
       shift
       ;;
     -h|--help)
-      printf 'Usage: backup.sh --file ducks.yml [--dry-run]\n'
+      printf 'Usage: backup.sh [--file ducks.yml | --app <name>] [--dry-run]\n'
       exit 0
       ;;
     *)
@@ -29,6 +35,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+file="$(resolve_app_manifest "$app" "$file")"
 require_file "$file"
 app_slug="$(yaml_get "$file" "app.slug")"
 postgres_enabled="$(yaml_get_optional "$file" "postgres.enabled" "true")"

@@ -5,7 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-file="ducks.yml"
+file=""
+app=""
 sha=""
 tag=""
 latest=0
@@ -16,6 +17,11 @@ while [[ $# -gt 0 ]]; do
     --file)
       file="${2:-}"
       [[ -n "$file" ]] || die "--file requires a value"
+      shift 2
+      ;;
+    --app)
+      app="${2:-}"
+      [[ -n "$app" ]] || die "--app requires a value"
       shift 2
       ;;
     --sha)
@@ -37,7 +43,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      printf 'Usage: app-publish.sh --file ducks.yml --sha <sha> [--tag <tag>] [--latest] [--dry-run]\n'
+      printf 'Usage: app-publish.sh [--file ducks.yml | --app <name>] --sha <sha> [--tag <tag>] [--latest] [--dry-run]\n'
       exit 0
       ;;
     *)
@@ -46,6 +52,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+file="$(resolve_app_manifest "$app" "$file")"
 require_file "$file"
 [[ -n "$sha" ]] || die "--sha is required"
 image="$(yaml_get "$file" "runtime.image")"

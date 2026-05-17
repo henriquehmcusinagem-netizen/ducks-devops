@@ -53,7 +53,29 @@ scripts:
 
 ## `infra/hosts.yml`
 
-Inventario de hosts. Deve conter pelo menos `name`, `role`, `address` e `public`.
+Inventario de hosts. Formato padrao:
+
+```yaml
+hosts:
+  vps:
+    role: edge
+    public_ip: IP_PUBLICO_DA_VPS
+    tailnet_ip: 100.125.181.21
+    ssh_user: deploy
+    apps_root: /srv/apps
+    caddy:
+      edge: true
+      local_port: 8080
+
+  titan:
+    role: app-host
+    tailnet_ip: 100.98.22.83
+    ssh_user: deploy
+    apps_root: /srv/apps
+    caddy:
+      edge: false
+      local_port: 8080
+```
 
 ## `infra/apps.yml`
 

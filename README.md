@@ -27,19 +27,20 @@ Remova `--dry-run` somente no host certo, com Docker, secrets e registry configu
 ## Interfaces estaveis
 
 ```bash
-bin/ducksctl app validate --file ducks.yml
-bin/ducksctl app register --file ducks.yml
-bin/ducksctl app publish --file ducks.yml --sha <sha>
-bin/ducksctl app deploy --file ducks.yml --sha <sha>
-bin/ducksctl app migrate --file ducks.yml
-bin/ducksctl app backup --file ducks.yml
-bin/ducksctl app restore --file ducks.yml --snapshot <id|latest> --confirm
-bin/ducksctl app logs --file ducks.yml --follow
+bin/ducksctl app validate --app meu-app
+bin/ducksctl app register --app meu-app
+bin/ducksctl app publish --app meu-app --sha <sha>
+bin/ducksctl app deploy --app meu-app --sha <sha>
+bin/ducksctl app migrate --app meu-app
+bin/ducksctl app backup --app meu-app
+bin/ducksctl app restore --app meu-app --snapshot <id|latest> --confirm
+bin/ducksctl app logs --app meu-app --follow
 bin/ducksctl caddy render --dry-run
 bin/ducksctl caddy validate --config build/Caddyfile
 bin/ducksctl caddy reload --config build/Caddyfile
 bin/ducksctl garage ensure-bucket --bucket ducks-backups
 bin/ducksctl host bootstrap --host <name> --dry-run
+bin/ducksctl register-domain --domain app.duckstech.online --target <ip-ou-cname>
 ```
 
 ## Estrutura
@@ -58,7 +59,9 @@ PLANO_DUCKS_DEVOPS_NOVO.md
 
 ## Limites desta etapa
 
-Este repositorio prepara a base replicavel. Ele nao instala Gitea, Caddy, Garage, monitoramento ou runners em servidor nesta etapa. Scripts remotos/destrutivos possuem `--dry-run` e restauracao exige `--confirm`.
+Este repositorio prepara a base replicavel e inclui bootstrap remoto idempotente para hosts Linux com SSH. Scripts remotos/destrutivos possuem `--dry-run` e operacoes destrutivas exigem `--confirm`.
+
+`host bootstrap --confirm` executa bootstrap remoto via SSH com base em `infra/hosts.yml`. Registro DNS usa Cloudflare quando `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ZONE_ID` estao definidos.
 
 ## Documentacao
 

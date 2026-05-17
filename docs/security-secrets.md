@@ -7,6 +7,7 @@
 - `.env.example` deve conter apenas placeholders.
 - Secrets de CI ficam no Gitea Actions.
 - Secrets de runtime ficam no host em `/etc/ducks/<app>/`.
+- Registro DNS Cloudflare usa `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ZONE_ID` no ambiente local/runner; nao versionar esses valores.
 
 ## Arquivos permitidos
 

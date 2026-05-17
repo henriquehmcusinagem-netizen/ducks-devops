@@ -5,7 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-file="ducks.yml"
+file=""
+app=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -14,8 +15,13 @@ while [[ $# -gt 0 ]]; do
       [[ -n "$file" ]] || die "--file requires a value"
       shift 2
       ;;
+    --app)
+      app="${2:-}"
+      [[ -n "$app" ]] || die "--app requires a value"
+      shift 2
+      ;;
     -h|--help)
-      printf 'Usage: list_backups.sh --file ducks.yml\n'
+      printf 'Usage: list_backups.sh [--file ducks.yml | --app <name>]\n'
       exit 0
       ;;
     *)
@@ -24,6 +30,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+file="$(resolve_app_manifest "$app" "$file")"
 require_file "$file"
 app_slug="$(yaml_get "$file" "app.slug")"
 backup_dir_setting="$(yaml_get "$file" "backup.local_dir")"

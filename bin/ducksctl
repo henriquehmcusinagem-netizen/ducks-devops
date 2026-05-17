@@ -10,21 +10,22 @@ ducksctl - Ducks DevOps operational CLI
 
 Usage:
   ducksctl --help
-  ducksctl app validate --file ducks.yml
-  ducksctl app register --file ducks.yml [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--dry-run]
-  ducksctl app publish --file ducks.yml --sha <sha> [--tag <tag>] [--latest] [--dry-run]
-  ducksctl app deploy --file ducks.yml --sha <sha> [--dry-run]
-  ducksctl app migrate --file ducks.yml [--dry-run]
-  ducksctl app backup --file ducks.yml [--dry-run]
-  ducksctl app restore --file ducks.yml --snapshot <id|latest> --confirm [--dry-run]
-  ducksctl app list-backups --file ducks.yml
-  ducksctl app healthcheck --file ducks.yml [--dry-run]
-  ducksctl app logs --file ducks.yml [--service app] [--tail 200] [--follow]
-  ducksctl app render-caddy [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
+  ducksctl app validate (--file ducks.yml | --app <name>)
+  ducksctl app register (--file ducks.yml | --app <name>) [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--register-dns] [--dns-target <ip-or-cname>] [--dry-run]
+  ducksctl app publish (--file ducks.yml | --app <name>) --sha <sha> [--tag <tag>] [--latest] [--dry-run]
+  ducksctl app deploy (--file ducks.yml | --app <name>) --sha <sha> [--dry-run]
+  ducksctl app migrate (--file ducks.yml | --app <name>) [--dry-run]
+  ducksctl app backup (--file ducks.yml | --app <name>) [--dry-run]
+  ducksctl app restore (--file ducks.yml | --app <name>) --snapshot <id|latest> --confirm [--dry-run]
+  ducksctl app list-backups (--file ducks.yml | --app <name>)
+  ducksctl app healthcheck (--file ducks.yml | --app <name>) [--dry-run]
+  ducksctl app logs (--file ducks.yml | --app <name>) [--service app] [--tail 200] [--follow]
+  ducksctl app render-caddy [--app <name>] [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
   ducksctl caddy render [--apps infra/apps.yml] [--hosts infra/hosts.yml] [--output build/Caddyfile] [--dry-run]
   ducksctl caddy validate [--host vps] [--config build/Caddyfile] [--dry-run]
   ducksctl caddy reload [--host vps] [--config build/Caddyfile] [--dry-run]
   ducksctl garage ensure-bucket --bucket <name> [--dry-run]
+  ducksctl register-domain --domain <domain> --target <ip-or-cname> [--type A|AAAA|CNAME] [--proxied true|false] [--dry-run]
   ducksctl host bootstrap --host <name> [--hosts infra/hosts.yml] [--dry-run] [--confirm]
 
 All paths are resolved from the current working directory unless absolute.
@@ -135,6 +136,10 @@ case "${1:-}" in
         die "unknown garage subcommand: $subcommand"
         ;;
     esac
+    ;;
+  register-domain)
+    shift
+    run_script "$SCRIPTS_DIR/register_domain.sh" "$@"
     ;;
   host)
     shift

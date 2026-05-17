@@ -5,7 +5,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-file="ducks.yml"
+file=""
+app=""
 snapshot=""
 confirm=0
 dry_run=0
@@ -15,6 +16,11 @@ while [[ $# -gt 0 ]]; do
     --file)
       file="${2:-}"
       [[ -n "$file" ]] || die "--file requires a value"
+      shift 2
+      ;;
+    --app)
+      app="${2:-}"
+      [[ -n "$app" ]] || die "--app requires a value"
       shift 2
       ;;
     --snapshot)
@@ -31,7 +37,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      printf 'Usage: restore_backup.sh --file ducks.yml --snapshot <id|latest> --confirm [--dry-run]\n'
+      printf 'Usage: restore_backup.sh [--file ducks.yml | --app <name>] --snapshot <id|latest> --confirm [--dry-run]\n'
       exit 0
       ;;
     *)
@@ -40,6 +46,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+file="$(resolve_app_manifest "$app" "$file")"
 require_file "$file"
 [[ -n "$snapshot" ]] || die "--snapshot is required"
 [[ "$confirm" -eq 1 ]] || die "restore requires --confirm"

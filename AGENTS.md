@@ -21,10 +21,10 @@ Este repo e o kit operacional do Ducks DevOps Novo. Ele deve continuar simples, 
 ```bash
 bash -n bin/ducksctl scripts/*.sh templates/node-prisma-postgres/scripts/*.sh
 bin/ducksctl --help
-bin/ducksctl app validate --file templates/node-prisma-postgres/ducks.yml
-bin/ducksctl app validate --file templates/static-site/ducks.yml
-bin/ducksctl app validate --file templates/worker-node-postgres/ducks.yml
-bin/ducksctl app validate --file templates/python-postgres/ducks.yml
+bin/ducksctl app validate --app node-prisma-postgres
+bin/ducksctl app validate --app static-site
+bin/ducksctl app validate --app worker-node-postgres
+bin/ducksctl app validate --app python-postgres
 bin/ducksctl caddy render --dry-run
 ```
 
