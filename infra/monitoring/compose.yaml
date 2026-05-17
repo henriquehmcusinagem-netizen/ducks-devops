@@ -49,12 +49,14 @@ services:
       - run
       - /etc/alloy/config.alloy
       - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
     ports:
       - "127.0.0.1:12345:12345"
     volumes:
       - ./alloy-config.alloy:/etc/alloy/config.alloy:ro
       - /var/log:/var/log:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy_data:/var/lib/alloy/data
 
   uptime-kuma:
     image: louislam/uptime-kuma:1.23.16
@@ -112,3 +114,4 @@ volumes:
   grafana_data:
   loki_data:
   uptime_kuma_data:
+  alloy_data:

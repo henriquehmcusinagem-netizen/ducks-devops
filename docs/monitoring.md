@@ -21,6 +21,30 @@ O exemplo tambem inclui:
 - `dashboards/ducks-overview.json`
 - provisioning basico de datasources e dashboards do Grafana.
 
+## Logs Docker
+
+Alloy descobre containers via Docker socket e envia logs para Loki com labels:
+
+```text
+job="docker"
+platform="docker"
+container="<container>"
+compose_project="<compose project>"
+compose_service="<compose service>"
+service_name="<container>"
+container_id="<container id>"
+image="<container image>"
+```
+
+Exemplos de consulta no Grafana/Loki:
+
+```logql
+{job="docker", compose_project="node-prisma-postgres"}
+{job="docker", compose_service="app"}
+```
+
+As posicoes de leitura do Alloy ficam em volume persistente `alloy_data`.
+
 ## Padrao
 
 Cada host envia logs para Loki e expoe metricas para Prometheus. Apps devem expor `/health` e, quando fizer sentido, `/metrics`.
